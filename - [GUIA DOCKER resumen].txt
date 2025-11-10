@@ -1,0 +1,79 @@
+Esta guia asume que sabes los comandos basicos, es un resumen.
+Asumiendo que sabes ver imagenes, contenedores y crearlos o descargarlos.
+
+1- [Crear tu red para tu APP - obligatorio]
+docker network create miredXD
+[miredXD puede ser cualquier otro nombre]
+
+2- [Verificar las redes]
+docker network ls
+
+(Saldria algo como esto):
+
+NETWORK ID     NAME      DRIVER    SCOPE
+3c774d4c534e   bridge    bridge    local
+3bcd31110d34   host      host      local
+8cf7874642b3   none      null      local
+257f4d3dg5e4   miredXD   bridge    local
+
+3- [Crear tu imagen (build) para poder usar localhost ej port:3000 y testear la app]
+docker buildx
+
+(Este comando es similar a descargar una imagen)
+
+4- Luego crea el containerHOST con la pass Confg(depende de la imagen/app) ej mongo:
+docker create -p 27017:27017 --name monguito --network miredXD -e MONGO_INITDB_ROOT_USERNAME=diego -e MONGO_INITDB_ROOT_PASSWORD=12345678 mongo:4.4
+
+-p = puertos a los que mapea para simular el cliente y el host
+-e = ENTORNO VARIABLE
+MONGO_INIT... = estas son VARIABLAS de entorno de MONGO, depende de la imagen varia
+
+5- Luego crea el container que se conecta al host con la iamgen myapp:
+docker create -p 3000:3000 --name chanchito --network miredXD miapp:1
+
+(Al crear y configurar los 2 contenedores, just start los containers)
+
+6-  Subir Docker compose para usar contenedores temporales
+docker compose up
+
+Este comando crea contenedores segun como hayas configurado docker.compose
+LOS ID de los container se guardan si configuraste el volume, y pueden
+aparecer en 'docker ps' hasta si cancelas el proceso con Control+C
+
+7- Eliminar docker compose contenedores TEMPORALES
+docker compose down
+
+Aunque los container paren realmente se guardan en los VOLUMElos datos.
+
+8- Haz lo mismo con el docker.compose.dev *para desarrollo*
+docker compose -f docker compose-dev.yml up
+
+.dev o ~dev hace referencia a EN DESARROLLO [development mi areaa wiiii]
+si no lleva esas siglas dev es porque es el PRODUCTO [osea docker compose]
+
+-f es como force/forzar? idk
+
+Una vez usado ese comando, también creara una imagen segun como este configurado
+el compose.dev, ej si tenia mongo:5.0 se instalara esa imagen. Asi que una vez que
+termines puedes eliminar esa imagen. 
+
+Con esto ya puedes testear todo lo que quieras y usar localhost con el index.js
+[localhost:3000 o el puerto que configures tu, ej: localhost:2000].
+
+9- Recuerda usar docker logs [contenedor] para verificar errores
+docker logs monguito
+
+En caso de faltar dependencias:
+npm install
+npm update
+
+Yo por temas de error tuve que bajar mi mongo a la versión 4.4 
+por imcompatibilidad con el procesador, esto lo verifique con DOCKER LOGS.
+
+0- docker run, y eliminar imagenes y contornos. (EXTRA)
+docker run -p 3000:3000 --name <nombre_del_contenedor> -d <nombre_imagen>
+
+Este comando se usa para crear y correr un entorno con una imagen
+- docker rm y rmi
+rm = para eliminar containers
+rmi = para eliminar imagenes
